@@ -12,10 +12,24 @@ from app.schemas.auth import (
     TokenRefreshRequest,
     TokenRefreshResponse,
     UserResponse,
+    UserRoleUpdate,
     VerifyOTPRequest,
     VerifyOTPResponse,
 )
 from app.schemas.health import HealthCheckResponse, ServiceStatus
+from app.schemas.kitchen import (
+    DeliveryZoneCreate,
+    DeliveryZoneSummary,
+    DeliveryZoneUpdate,
+    KitchenCreate,
+    KitchenDetailResponse,
+    KitchenStatusUpdate,
+    KitchenSummary,
+    KitchenUpdate,
+    NearbyKitchensResponse,
+    OpeningHoursWindow,
+    ServiceabilityCheckResponse,
+)
 
 __all__ = [
     "HealthCheckResponse",
@@ -28,5 +42,17 @@ __all__ = [
     "TokenRefreshRequest",
     "TokenRefreshResponse",
     "UserResponse",
+    "UserRoleUpdate",
     "AuthResponse",
+    "OpeningHoursWindow",
+    "DeliveryZoneSummary",
+    "DeliveryZoneCreate",
+    "DeliveryZoneUpdate",
+    "ServiceabilityCheckResponse",
+    "KitchenSummary",
+    "NearbyKitchensResponse",
+    "KitchenDetailResponse",
+    "KitchenCreate",
+    "KitchenUpdate",
+    "KitchenStatusUpdate",
 ]

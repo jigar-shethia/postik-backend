@@ -30,7 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.redis import get_redis
 from app.core.security import decode_token
 from app.db.session import get_db
-from app.models.user import User
+from app.models.user import User, UserRole
 
 # Standard FastAPI Bearer scheme extractor
 bearer_scheme = HTTPBearer(auto_error=True)
@@ -176,3 +176,37 @@ async def get_verified_registration_claims(
 # Typed aliases for route handlers
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
 RegistrationClaimsDep = Annotated[Dict[str, Any], Depends(get_verified_registration_claims)]
+
+
+async def get_current_admin(current_user: CurrentUserDep) -> User:
+    """Require an authenticated user with `admin` role."""
+    if current_user.role != UserRole.ADMIN.value:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin privileges required.",
+        )
+    return current_user
+
+
+async def get_current_kitchen_staff(current_user: CurrentUserDep) -> User:
+    """
+    Require an authenticated `kitchen_staff` (with assigned `kitchen_id`)
+    or `admin` user.
+    """
+    if current_user.role == UserRole.ADMIN.value:
+        return current_user
+    if current_user.role != UserRole.KITCHEN_STAFF.value:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Kitchen operator privileges required.",
+        )
+    if current_user.kitchen_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Kitchen staff account is not assigned to a kitchen.",
+        )
+    return current_user
+
+
+CurrentAdminDep = Annotated[User, Depends(get_current_admin)]
+CurrentKitchenStaffDep = Annotated[User, Depends(get_current_kitchen_staff)]

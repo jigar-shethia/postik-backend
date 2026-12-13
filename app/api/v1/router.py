@@ -17,7 +17,7 @@ Beginner Concepts:
 """
 
 from fastapi import APIRouter
-from app.api.v1.endpoints import auth, health
+from app.api.v1.endpoints import admin_kitchens, auth, health, kitchens, ops_kitchens
 
 # Create the top-level v1 router
 api_router = APIRouter()
@@ -27,3 +27,16 @@ api_router.include_router(health.router, tags=["Health"])
 
 # Include authentication endpoints under the "Authentication" OpenAPI tag
 api_router.include_router(auth.router, prefix="/auth", tags=["Authentication"])
+
+# Include authenticated kitchen discovery & serviceability endpoints
+api_router.include_router(kitchens.router, prefix="/kitchens", tags=["Kitchens"])
+
+# Include kitchen operator endpoints (scoped to assigned kitchen)
+api_router.include_router(ops_kitchens.router, prefix="/ops", tags=["Kitchen Operations"])
+
+# Include admin management endpoints
+api_router.include_router(
+    admin_kitchens.router,
+    prefix="/admin",
+    tags=["Admin - Kitchens & Zones"],
+)

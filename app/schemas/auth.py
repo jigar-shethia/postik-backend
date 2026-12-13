@@ -159,10 +159,19 @@ class UserResponse(BaseModel):
     phone: str
     name: str
     email: Optional[str] = None
+    role: str = "customer"
+    kitchen_id: Optional[uuid.UUID] = None
     is_active: bool
     created_at: datetime.datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserRoleUpdate(BaseModel):
+    """Admin payload for assigning a user's role and optional cloud kitchen."""
+
+    role: str = Field(..., pattern=r"^(customer|kitchen_staff|admin)$")
+    kitchen_id: Optional[uuid.UUID] = None
 
 
 class AuthResponse(BaseModel):

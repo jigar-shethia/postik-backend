@@ -34,7 +34,7 @@ It establishes the spatial anchor (`Kitchen`, `DeliveryZone`) and role-scoped ac
 - **STORY-01:** Database Models (`Kitchen`, `DeliveryZone`, `User` role & `kitchen_id`) & Alembic Migration
 - **STORY-02:** Geospatial (Haversine Radius), Zone Resolution & Operating-Hours Service
 - **STORY-03:** Pydantic Validation Schemas & Response DTOs
-- **STORY-04:** Public Discovery & Serviceability Endpoints (`GET /kitchens/nearby`, `/{id}`, `/{id}/serviceability`)
+- **STORY-04:** Authenticated Discovery & Serviceability Endpoints (`GET /kitchens/nearby`, `/{id}`, `/{id}/serviceability`)
 - **STORY-05:** Redis Read-Through Caching & Invalidation
 - **STORY-06:** Role-Scoped Auth Guards, Kitchen Operator & Admin Endpoints
 - **STORY-07:** Dev Seed Data & Automated Test Suite
@@ -128,12 +128,12 @@ It establishes the spatial anchor (`Kitchen`, `DeliveryZone`) and role-scoped ac
 
 ---
 
-### STORY-04: Public Discovery & Serviceability Endpoints
+### STORY-04: Authenticated Discovery & Serviceability Endpoints
 
-- **Goal:** Expose customer-facing endpoints to discover nearby serviceable kitchens and verify coverage for a coordinate.
+- **Goal:** Expose authenticated endpoints (requiring Bearer access JWT via `get_current_user`) to discover nearby serviceable kitchens and verify coverage for a coordinate.
 - **Dependencies:** STORY-01, STORY-02, STORY-03.
 - **Tasks:**
-  1. Create `app/api/v1/endpoints/kitchens.py` and register under `/kitchens` in `app/api/v1/router.py`:
+  1. Create `app/api/v1/endpoints/kitchens.py` protected by `get_current_user` and register under `/kitchens` in `app/api/v1/router.py`:
      - `GET /api/v1/kitchens/nearby`:
        - Query params: `lat: float`, `lng: float`, `include_closed: bool = False`, `limit: int = 20`, `offset: int = 0`.
        - Return serviceable kitchens matching at least one active zone, sorted by `is_open` desc, then `distance_km` asc.
@@ -144,6 +144,7 @@ It establishes the spatial anchor (`Kitchen`, `DeliveryZone`) and role-scoped ac
        - Required query params: `lat`, `lng`.
        - Used by Address & Cart flows to confirm the selected kitchen still serves the chosen address.
 - **Acceptance Criteria:**
+  - Unauthenticated requests are rejected (HTTP 401/403).
   - Coordinates outside all delivery zones are excluded from `/nearby` and return `is_serviceable: false` on `/serviceability`.
   - Paused or closed kitchens are excluded by default unless `include_closed=true`.
 
