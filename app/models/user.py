@@ -24,15 +24,25 @@ Beginner Concepts:
    belonging to that user.
 """
 
+from enum import Enum
 import uuid
 from typing import TYPE_CHECKING, List, Optional
-from sqlalchemy import Boolean, String, Uuid
+from sqlalchemy import Boolean, ForeignKey, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
+    from app.models.kitchen import Kitchen
     from app.models.session import RefreshSession
+
+
+class UserRole(str, Enum):
+    """Supported authorization roles for Postik users."""
+
+    CUSTOMER = "customer"
+    KITCHEN_STAFF = "kitchen_staff"
+    ADMIN = "admin"
 
 
 class User(Base, TimestampMixin):
@@ -45,6 +55,8 @@ class User(Base, TimestampMixin):
     phone      : Customer mobile number in E.164 format (e.g. +1234567890). Unique & indexed.
     name       : Customer full name (used for orders and delivery labels).
     email      : Customer email address. Optional, unique & indexed.
+    role       : User role ('customer', 'kitchen_staff', or 'admin').
+    kitchen_id : Assigned cloud kitchen UUID for 'kitchen_staff' users (1 staff -> 1 kitchen).
     is_active  : Boolean flag allowing administrators to suspend or deactivate accounts.
     created_at : Automatically populated timestamp (from TimestampMixin).
     updated_at : Automatically refreshed timestamp (from TimestampMixin).
@@ -80,11 +92,31 @@ class User(Base, TimestampMixin):
         nullable=True,
     )
 
+    # Role & Optional Cloud Kitchen Assignment (1 kitchen_staff -> 1 kitchen)
+    role: Mapped[str] = mapped_column(
+        String(20),
+        default=UserRole.CUSTOMER.value,
+        server_default=UserRole.CUSTOMER.value,
+        nullable=False,
+    )
+    kitchen_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("kitchens.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
+
     # Account Status
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
         nullable=False,
+    )
+
+    # Relationship to assigned cloud kitchen (for kitchen_staff)
+    kitchen: Mapped[Optional["Kitchen"]] = relationship(
+        "Kitchen",
+        back_populates="staff_members",
     )
 
     # Relationship to user's refresh sessions (cascades deletion)

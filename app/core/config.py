@@ -67,6 +67,7 @@ class Settings(BaseSettings):
     # --------------------------------------------------------------------------
     # Redis is an in-memory fast data store used for OTP storage, rate-limiting, and caching.
     REDIS_URL: str = "redis://localhost:6379/0"
+    USE_FAKE_REDIS: bool = False
 
     # --------------------------------------------------------------------------
     # Security & JWT (JSON Web Tokens)

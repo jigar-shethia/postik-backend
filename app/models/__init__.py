@@ -12,14 +12,18 @@ memory before Alembic inspects the metadata.
 """
 
 from app.db.base import Base, TimestampMixin
+from app.models.kitchen import DeliveryZone, Kitchen
 from app.models.post import Post
 from app.models.session import RefreshSession
-from app.models.user import User
+from app.models.user import User, UserRole
 
 __all__ = [
     "Base",
     "TimestampMixin",
     "User",
+    "UserRole",
     "RefreshSession",
     "Post",
+    "Kitchen",
+    "DeliveryZone",
 ]

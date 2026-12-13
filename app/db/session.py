@@ -38,15 +38,23 @@ logger = logging.getLogger(__name__)
 # ------------------------------------------------------------------------------
 # 1. Async Database Engine
 # ------------------------------------------------------------------------------
-# The engine manages the pool of connections to PostgreSQL.
-engine = create_async_engine(
-    settings.ASYNC_DATABASE_URI,
-    echo=settings.DEBUG,     # If True, prints raw SQL queries in terminal (great for learning & debugging)
-    future=True,             # Uses SQLAlchemy 2.0 modern API
-    pool_pre_ping=True,      # Tests connection before using it (avoids stale/dropped connections)
-    pool_size=10,            # Keeps 10 persistent open connections in reserve
-    max_overflow=20,         # Can temporarily open 20 extra connections during traffic spikes
-)
+# The engine manages the pool of connections to PostgreSQL (or SQLite in local dev).
+if settings.ASYNC_DATABASE_URI.startswith("sqlite"):
+    engine = create_async_engine(
+        settings.ASYNC_DATABASE_URI,
+        echo=settings.DEBUG,
+        future=True,
+        connect_args={"check_same_thread": False},
+    )
+else:
+    engine = create_async_engine(
+        settings.ASYNC_DATABASE_URI,
+        echo=settings.DEBUG,     # If True, prints raw SQL queries in terminal (great for learning & debugging)
+        future=True,             # Uses SQLAlchemy 2.0 modern API
+        pool_pre_ping=True,      # Tests connection before using it (avoids stale/dropped connections)
+        pool_size=10,            # Keeps 10 persistent open connections in reserve
+        max_overflow=20,         # Can temporarily open 20 extra connections during traffic spikes
+    )
 
 # ------------------------------------------------------------------------------
 # 2. Async Session Factory

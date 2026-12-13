@@ -31,7 +31,8 @@ from app.api.v1.endpoints.health import health_check
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.redis import close_redis_connection
-from app.db.session import close_db_connection
+from app.db.base import Base
+from app.db.session import close_db_connection, engine
 
 
 # ------------------------------------------------------------------------------
@@ -43,7 +44,11 @@ async def lifespan(app: FastAPI):
     Manages application startup and shutdown events cleanly.
     """
     # === STARTUP ===
-    # (e.g., warm up connections, start background workers)
+    if settings.ASYNC_DATABASE_URI.startswith("sqlite"):
+        import app.models  # noqa: F401 - register ORM models before create_all
+
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
     yield
     # === SHUTDOWN ===
     # Close open network pools gracefully
